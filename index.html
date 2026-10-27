@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Random Joke</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+
+  <body class="bg-gray-100 min-h-screen p-6">
+    <div class="max-w-4xl mx-auto">
+      <div class="bg-white border border-gray-300 rounded-lg p-6">
+        <h1 class="text-2xl font-bold text-center text-blue-600 mb-6">
+          Random Joke Generator
+        </h1>
+
+        <div class="border border-gray-200 rounded-lg p-5 bg-gray-50">
+          <h2 id="type" class="text-sm text-gray-500 uppercase mb-3"></h2>
+
+          <h3 id="setup" class="text-xl font-semibold text-gray-800 mb-4"></h3>
+
+          <h3 id="punchline" class="text-lg text-gray-600"></h3>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex gap-3 justify-center mt-6">
+          <button
+            onclick="getData()"
+            class="bg-blue-500 hover:bg-blue-600 text-white px-5 py-2 rounded-md"
+          >
+            Generate New
+          </button>
+
+          <button
+            onclick="addTofav()"
+            class="bg-green-500 hover:bg-green-600 text-white px-5 py-2 rounded-md"
+          >
+            Add to Fav
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white border border-gray-300 rounded-lg p-6 mt-8">
+        <h1 class="text-2xl font-semibold text-gray-800 mb-5">Fav Setup</h1>
+
+        <div class="overflow-x-auto">
+          <table class="w-full border border-gray-300">
+            <thead>
+              <tr class="bg-gray-200">
+                <th class="border border-gray-300 px-4 py-3 text-left">Type</th>
+
+                <th class="border border-gray-300 px-4 py-3 text-left">
+                  Setup
+                </th>
+
+                <th class="border border-gray-300 px-4 py-3 text-left">
+                  Punchline
+                </th>
+
+                <th class="border border-gray-300 px-4 py-3 text-left">
+                  Action
+                </th>
+              </tr>
+            </thead>
+
+            <tbody id="result"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let apiResponse = null;
+
+      let favData = JSON.parse(localStorage.getItem("data")) || [];
+
+      const getData = async () => {
+        try {
+          apiResponse = await fetch(
+            "https://official-joke-api.appspot.com/random_joke",
+          );
+
+          apiResponse = await apiResponse.json();
+
+          console.log(apiResponse);
+
+          document.getElementById("type").innerText = apiResponse.type;
+
+          document.getElementById("setup").innerText = apiResponse.setup;
+
+          document.getElementById("punchline").innerText =
+            apiResponse.punchline;
+        } catch (error) {
+          console.log(error);
+          console.log("Error occurred");
+        }
+      };
+
+      getData();
+
+      const addTofav = () => {
+        if (!apiResponse) {
+          alert("Please generate a joke first");
+          return;
+        }
+
+        favData.unshift(apiResponse);
+
+        let jsonData = JSON.stringify(favData);
+
+        localStorage.setItem("data", jsonData);
+
+        showFavData();
+
+        alert("Added");
+      };
+
+      const showFavData = () => {
+        favData = JSON.parse(localStorage.getItem("data")) || [];
+
+        let resultEl = document.getElementById("result");
+
+        resultEl.innerHTML = "";
+
+        favData.map((eachData, index) => {
+          resultEl.innerHTML += `
+              <tr class="hover:bg-gray-50">
+
+                <td class="border border-gray-300 px-4 py-3">
+                  ${eachData.type}
+                </td>
+
+                <td class="border border-gray-300 px-4 py-3">
+                  ${eachData.setup}
+                </td>
+
+                <td class="border border-gray-300 px-4 py-3">
+                  ${eachData.punchline}
+                </td>
+
+                <td class="border border-gray-300 px-4 py-3">
+
+                  <button
+                    onclick="deleteData(${index})"
+                    class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-md text-sm"
+                  >
+                    Delete
+                  </button>
+
+                </td>
+
+              </tr>
+            `;
+        });
+      };
+
+      const deleteData = (index) => {
+        favData = JSON.parse(localStorage.getItem("data")) || [];
+
+        favData.splice(index, 1);
+
+        localStorage.setItem("data", JSON.stringify(favData));
+
+        alert("Deleted");
+
+        showFavData();
+      };
+
+      showFavData();
+    </script>
+  </body>
+</html>
